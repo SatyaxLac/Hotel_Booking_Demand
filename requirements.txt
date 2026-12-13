@@ -1,8 +1,9 @@
-# Core data processing, statistical validation, and visualization dependencies
+# Core data processing, statistical validation, modeling, and visualization dependencies
 pandas>=2.2.0
 numpy>=2.0.0
 matplotlib>=3.9.0
 scipy>=1.14.0
+scikit-learn>=1.5.0
 
 # Optional: needed only to execute notebooks/01_hotel_booking_eda.ipynb interactively
 # jupyter>=1.0.0

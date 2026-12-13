@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import unittest
 
 import pandas as pd
 
 from src.build_database import build_sqlite_database, run_analysis_queries
+from src.cancellation_model import DEFAULT_METRICS_PATH, LEAKAGE_COLUMNS, train_and_evaluate
 from src.data_cleaning import DEFAULT_RAW_PATH, clean_hotel_bookings
 from src.eda_visualizations import DEFAULT_FIGURES_DIR
 
@@ -69,16 +71,27 @@ class TestHotelBookingPipeline(unittest.TestCase):
 
     def test_generated_figures_exist(self) -> None:
         expected = [
+            "00_executive_dashboard.png",
             "01_seasonality_demand_and_adr.png",
             "02_market_segment_revenue_vs_risk.png",
             "03_cancellation_drivers_lead_time_and_requests.png",
             "04_top_countries_performance.png",
             "05_stay_patterns_weekday_vs_weekend.png",
+            "06_cancellation_model_drivers.png",
         ]
         for fname in expected:
             fpath = DEFAULT_FIGURES_DIR / fname
             self.assertTrue(fpath.exists(), f"Missing figure: {fpath}")
             self.assertGreater(fpath.stat().st_size, 10_000, f"Figure too small: {fpath}")
+
+    def test_cancellation_model_leakage_free_and_accurate(self) -> None:
+        metrics = train_and_evaluate()
+        self.assertTrue(DEFAULT_METRICS_PATH.exists())
+        saved = json.loads(DEFAULT_METRICS_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(metrics["roc_auc"], saved["roc_auc"])
+        self.assertFalse(set(metrics["features_used"]) & set(LEAKAGE_COLUMNS))
+        self.assertGreaterEqual(metrics["roc_auc"], 0.80)
+        self.assertGreaterEqual(metrics["top_decile_lift"], 2.0)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,19 @@
+# Analytical Decision Log
+
+This log records each non-obvious decision in the project: the evidence behind it and the alternative that was rejected. It is meant to let a reviewer (or interviewer) check the reasoning, and to serve as a study guide when explaining the project.
+
+| # | Decision | Evidence | Alternative rejected & why |
+| :-: | :--- | :--- | :--- |
+| 1 | **Remove 180 zero-guest bookings** | `adults + children + babies == 0` is physically impossible for a stay. | Keeping them would inflate booking counts with records that can't be real stays. |
+| 2 | **Remove ADR < 0 (1 row) and ADR > 1,000 (1 row)** | The negative rate is −6.38. The extreme rate is 5,400, which is 10.6× the next-highest ADR (510) on a 1-night canceled booking. | Capping (winsorizing) would invent a value; with only 2 rows affected, dropping them is simpler and changes no KPI materially. |
+| 3 | **Impute `agent`/`company` nulls as 0, `country` as `Unknown`** | Nulls mean "no agent / no corporate account", not missing information. Dropping 112,593 `company` nulls would delete 94% of the data. | Dropping rows with nulls. |
+| 4 | **Keep the 31,980 exact-duplicate rows, but flag them** | There is no `booking_id`, so a 10-room group booking appears as 10 identical rows. Duplicates are concentrated in `Groups` and `Offline TA/TO`. | `drop_duplicates()` would remove real rooms and understate the cancellation rate (37.08% → 27.52%). Query `Q10` shows both views. |
+| 5 | **Normalize monthly demand by number of years observed** | July and August appear in 3 years (2015–2017); other months in 2. | Raw monthly totals make August look like City Hotel's peak; normalized, the peaks are May and October. |
+| 6 | **Report "gross revenue at risk", not "revenue lost"** | `adr × nights` on canceled bookings is an upper bound. €3.60M of it is on `Non Refund` bookings where a deposit may have been kept, and some cancelled rooms may have been resold. | Calling €16.72M a "loss" would overstate the financial impact. |
+| 7 | **Check Portugal's high cancellation rate within `No Deposit` bookings only** | 97% of `Non Refund` bookings are Portuguese, so deposit type could explain the gap. Within `No Deposit`, Portugal still cancels far more (Groups 56.95% vs. 1.76%). | Reporting the raw 56.73% without this check would leave a confound open. |
+| 8 | **Report effect sizes with p-values** | With N = 119,208 almost every difference has p ≈ 0. Cramér's V = 0.14 (hotel type, small) and rank-biserial r = 0.38 (lead time, medium) show practical size. | Relying on p-values alone. |
+| 9 | **Do not treat room-type changes as a retention lever** | Changed rooms cancel at 5.41% vs. 41.56%, but rooms are usually reassigned at check-in, so only arriving guests can have one (reverse causality). | Recommending upgrades to reduce cancellations. |
+| 10 | **Exclude post-booking columns from the model** | `reservation_status`/`_date` reveal the outcome; `assigned_room_type`, parking spaces and booking changes are often recorded near arrival. | Including them would give an unrealistically high score that can't be achieved when scoring new bookings. |
+| 11 | **Train on 2015–16 arrivals, test on 2017** | Mimics scoring future bookings and prevents identical group rows appearing in both train and test sets. | A random split would leak duplicate rows across sets and overstate accuracy. |
+| 12 | **Label the €511.9K channel-shift figure as illustrative** | It assumes guests moved from OTAs to direct booking would cancel at the direct rate (15.37%), which is not proven. | Presenting it as a forecast. |
+| 13 | **Rebuild the dashboard in Python instead of editing the `.pbix`** | Power BI Desktop was not available. The original dashboard had counts labeled as rates, total bookings shown as repeat guests, and months sorted by value. | Leaving the defective screenshot as the main dashboard. The `.pbix` and fix guide are kept in `powerbi/`. |
