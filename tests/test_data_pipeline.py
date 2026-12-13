@@ -7,7 +7,7 @@ import unittest
 
 import pandas as pd
 
-from src.build_database import DEFAULT_DB_PATH, build_sqlite_database, run_analysis_queries
+from src.build_database import build_sqlite_database, run_analysis_queries
 from src.data_cleaning import DEFAULT_RAW_PATH, clean_hotel_bookings
 from src.eda_visualizations import DEFAULT_FIGURES_DIR
 
