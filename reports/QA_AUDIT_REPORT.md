@@ -11,8 +11,8 @@
 | :--- | :--- | :--- |
 | **Reproducibility** | Hardcoded Colab path (`/content/hotel_bookings.csv`); fails locally | One-command relative-path pipeline (`python -m src.run_pipeline`) |
 | **Data Cleaning** | Uncleaned (`180` zero-guest rows, `adr = -6.38`, `adr = 5400`, `4` null `children`, `488` null `country`) | Automated cleaning removes `182` invalid records (`119,208` valid), imputes nulls to `0` missing, engineers revenue & stay features |
-| **SQL Analytics** | `README.md` claimed SQL was used, but **0 SQL files existed** | Full SQLite schema + indexes + view (`sql/01_schema_and_validation.sql`) and 10 validated business queries (`sql/02_business_analysis_queries.sql`) |
-| **Statistical & Domain Rigor** | Unformatted default plots, no hypothesis tests, no seasonality normalization | Chi-square & Mann-Whitney U tests (`p < 1e-100`), year-normalized monthly seasonality, duplicate sensitivity analysis, leakage flags |
+| **SQL Analytics** | `README.md` claimed SQL was used, but **0 SQL files existed** | Full SQLite schema + indexes + view (`sql/01_schema_and_validation.sql`) and 12 validated business queries including CTEs & window functions (`sql/02_business_analysis_queries.sql`) |
+| **Statistical & Domain Rigor** | Unformatted default plots, no hypothesis tests, no seasonality normalization | Chi-square (`Cramér's V = 0.137`) & Mann-Whitney U (`r = 0.378`) tests, year-normalized monthly seasonality, duplicate sensitivity analysis, multivariate confounding check, leakage flags |
 | **Power BI Dashboard** | 5 critical/high visual & metric defects (counts labeled as rates, total bookings plotted as repeated guests, unsorted months) | Existing `.pbix` & PNG preserved with full visual-by-visual audit, corrected DAX (`powerbi/dax_measures.dax`), and step-by-step fix guide |
 | **Automated QA Testing** | None | `7` automated unit & SQL reconciliation tests in `tests/test_data_pipeline.py` (all passing) |
 | **Portfolio Documentation** | Generic bullets with zero numbers | Quantified KPIs, embedded verified figures, executive recommendations, data dictionary |
@@ -62,3 +62,10 @@ Verified programmatically in `tests/test_data_pipeline.py`:
 
 4. **Deterministic Target Leakage Columns:**
    - `reservation_status` (`Check-Out`, `Canceled`, `No-Show`) and `reservation_status_date` match `is_canceled` 100% (`Check-Out` == `0`; `Canceled`/`No-Show` == `1`) and must be excluded from any predictive cancellation model.
+
+5. **Gross vs. Uncollateralized Revenue at Risk & Capacity Scope:**
+   - Of `€16,721,837.12` gross canceled booking value, `€13,122,900.09` is completely uncollateralized (`No Deposit`/`Refundable`), whereas `€3,598,937.03` carries `Non Refund` deposit terms where forfeited deposits may partially offset net losses.
+   - Total room inventory capacity is absent from the PMS extract, preventing direct Occupancy % and RevPAR calculations.
+
+6. **Multivariate Confounding Verification (`PRT` × `Deposit` × `Segment`):**
+   - `97.18%` (`14,175 / 14,586`) of `Non Refund` records are domestic `PRT`. However, restricting exclusively to `No Deposit` bookings confirms `PRT` still cancels substantially more than International guests across `Groups` (`56.95%` vs. `1.76%`), `Offline TA/TO` (`44.88%` vs. `1.34%`), `Online TA` (`45.17%` vs. `34.41%`), and `Direct` (`20.45%` vs. `10.77%`).

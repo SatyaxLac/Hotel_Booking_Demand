@@ -16,8 +16,10 @@ An end-to-end, reproducible Business Analytics & Business Intelligence project a
 | **Average Length of Stay** | `3.43 nights` | `2.97 nights` | `4.32 nights` |
 | **Average Lead Time** | `104.1 days` | `109.9 days` | `92.7 days` |
 | **Realized Revenue (Completed Stays)** | **`€25.99M`** | `€14.39M` | `€11.60M` |
-| **Revenue Lost to Cancellations** | **`€16.72M`** | `€10.88M` | `€5.84M` |
-| **Repeated Guest Rate** | `3.15%` (`3,754`) | — | — |
+| **Revenue Lost to Cancellations (Gross Risk)** | **`€16.72M`** | `€10.88M` | `€5.84M` |
+| **Repeated Guest Rate** | `3.15%` (`3,754`) | `2.50%` (`1,977`) | `4.44%` (`1,777`) |
+
+> **Revenue Accounting Note:** Of the `€16.72M` gross revenue at risk, **`€13.12M`** comes from `No Deposit` / `Refundable` cancellations (zero deposit protection), while **`€3.60M`** comes from `Non Refund` cancellations (`14,493` bookings) where forfeited deposits may partially offset net losses.
 
 ---
 
@@ -72,14 +74,14 @@ src/data_cleaning.py
 
 ### 3. Operational Drivers: Lead Time & Guest Engagement
 ![Cancellation Drivers](reports/figures/03_cancellation_drivers_lead_time_and_requests.png)
-- **Lead Time:** Cancellation rate jumps **5.9x** from **`9.60%` (`0–7 days`)** to **`57.01%` (`181+ days`)** (Mann-Whitney U test `p < 1e-100`).
+- **Lead Time:** Cancellation rate jumps **5.9x** from **`9.60%` (`0–7 days`)** to **`57.01%` (`181+ days`)** (Mann-Whitney U `p < 1e-300`, rank-biserial effect size `r = 0.38`; Hotel × Cancellation Cramér's `V = 0.14`).
 - **Special Requests:** Bookings with `0` special requests cancel at **`47.77%`**, falling to **`22.05%`** (`1` request) and **`5.00%`** (`5` requests).
 - **Repeated Guests:** Cancel at **`14.65%`** vs. **`37.81%`** for first-time guests.
 
 ### 4. Source Markets & Stay Patterns
 ![Top Countries](reports/figures/04_top_countries_performance.png)
 ![Stay Patterns](reports/figures/05_stay_patterns_weekday_vs_weekend.png)
-- **Portugal (`PRT`)** represents `40.7%` of bookings (`48,482`) and `85.3%` of repeated guests (`3,201`), but cancels at **`56.73%`**—so `GBR` (`€4.11M` realized at `20.23%` cancel rate) nearly rivals `PRT`'s realized revenue (`€5.54M`) on one-fourth the volume.
+- **Portugal (`PRT`)** represents `40.7%` of bookings (`48,482`) and `85.3%` of repeated guests (`3,201`), but cancels at **`56.73%`**—so `GBR` (`€4.11M` realized at `20.23%` cancel rate) nearly rivals `PRT`'s realized revenue (`€5.54M`) on one-fourth the volume. Importantly, a multivariate confounding check (`No Deposit` bookings only) confirms domestic `PRT` cancellations remain dramatically higher even without `Non Refund` blocks (e.g., `No Deposit` `Groups`: `56.95%` `PRT` vs. `1.76%` International; `Offline TA/TO`: `44.88%` vs. `1.34%`).
 - **Stay Duration:** Resort guests stay **45% longer** on average (`4.32` nights vs. `2.97` nights at City Hotel), led by Families (`4.75n`) and Group/Other (`4.92n`).
 
 ---
@@ -91,7 +93,7 @@ src/data_cleaning.py
 3. **Audit `Non Refund` PMS Accounting & `PRT` Overbooking:** Investigate the **`99.36%`** cancellation rate on `Non Refund` records (`14,493 / 14,586`) and calibrate domestic overbooking buffers.
 4. **Capture Post-Booking Special Requests:** Prompt guests within 48 hours of booking to register room/parking/arrival preferences, halving cancellation propensity.
 
-For full stakeholder quantification, see [`reports/BUSINESS_RECOMMENDATIONS.md`](reports/BUSINESS_RECOMMENDATIONS.md) and [`reports/QA_AUDIT_REPORT.md`](reports/QA_AUDIT_REPORT.md).
+For full stakeholder quantification, data definitions, and SQA findings, see [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md), [`reports/BUSINESS_RECOMMENDATIONS.md`](reports/BUSINESS_RECOMMENDATIONS.md), and [`reports/QA_AUDIT_REPORT.md`](reports/QA_AUDIT_REPORT.md).
 
 ---
 
@@ -108,9 +110,12 @@ For full stakeholder quantification, see [`reports/BUSINESS_RECOMMENDATIONS.md`]
 ## Repository Structure
 
 ```text
+├── .github/workflows/ci.yml                    # Automated CI running pipeline & SQA tests
 ├── data/
 │   ├── raw/hotel_bookings.csv                  # Source dataset (119,390 rows x 32 cols)
 │   └── processed/                              # Generated cleaned CSV & SQLite DB
+├── docs/
+│   └── DATA_DICTIONARY.md                      # 46-column schema & KPI definitions
 ├── notebooks/
 │   └── 01_hotel_booking_eda.ipynb              # Executed, locally reproducible EDA notebook
 ├── powerbi/
@@ -124,7 +129,7 @@ For full stakeholder quantification, see [`reports/BUSINESS_RECOMMENDATIONS.md`]
 │   └── QA_AUDIT_REPORT.md                      # Senior BA / DA / SQA audit & reconciliation
 ├── sql/
 │   ├── 01_schema_and_validation.sql            # SQLite schema, constraints, indexes & view
-│   └── 02_business_analysis_queries.sql        # 10 analytical SQL queries (CTEs, YoY normalization)
+│   └── 02_business_analysis_queries.sql        # 12 analytical SQL queries (CTEs, window functions)
 ├── src/
 │   ├── data_cleaning.py                        # Modular cleaning & feature engineering
 │   ├── build_database.py                       # SQLite loader & SQL query runner
@@ -132,6 +137,7 @@ For full stakeholder quantification, see [`reports/BUSINESS_RECOMMENDATIONS.md`]
 │   └── run_pipeline.py                         # One-command pipeline entrypoint
 ├── tests/
 │   └── test_data_pipeline.py                   # Automated SQA unit & reconciliation tests
+├── LICENSE
 └── requirements.txt
 ```
 

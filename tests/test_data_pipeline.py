@@ -63,7 +63,7 @@ class TestHotelBookingPipeline(unittest.TestCase):
         self.assertAlmostEqual(sql_lost, round(float(self.df_clean["revenue_lost_to_cancellation"].sum()), 2), places=2)
 
         results = run_analysis_queries(self.db_path)
-        self.assertEqual(len(results), 10)
+        self.assertEqual(len(results), 12)
         for name, df_q in results:
             self.assertGreater(len(df_q), 0, f"Query {name} returned zero rows")
 

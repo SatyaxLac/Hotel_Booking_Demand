@@ -175,3 +175,44 @@ SELECT
     ROUND(SUM(realized_revenue), 2) AS realized_revenue_eur
 FROM bookings
 WHERE is_exact_duplicate_row = 0;
+
+-- Q11: Multivariate Confounding Check (Domestic PRT vs. International within No Deposit)
+-- Business Question: Is Portugal's 56.7% cancellation rate merely driven by Non-Refundable blocks?
+SELECT
+    CASE WHEN country = 'PRT' THEN 'PRT (Domestic)' ELSE 'International' END AS origin_scope,
+    market_segment,
+    COUNT(*) AS bookings,
+    ROUND(100.0 * AVG(is_canceled), 2) AS cancellation_rate_pct,
+    ROUND(SUM(revenue_lost_to_cancellation), 2) AS gross_revenue_at_risk_eur
+FROM bookings
+WHERE deposit_type = 'No Deposit'
+  AND market_segment IN ('Online TA', 'Offline TA/TO', 'Groups', 'Direct', 'Corporate')
+GROUP BY origin_scope, market_segment
+ORDER BY market_segment, origin_scope;
+
+-- Q12: Top Countries Ranked by Realized Revenue Share (Window Functions)
+-- Business Question: What share of total portfolio realized revenue does each top market contribute?
+WITH country_rev AS (
+    SELECT
+        country,
+        COUNT(*) AS total_bookings,
+        SUM(is_repeated_guest) AS repeated_guests,
+        ROUND(SUM(realized_revenue), 2) AS realized_revenue_eur,
+        ROUND(100.0 * AVG(is_canceled), 2) AS cancellation_rate_pct
+    FROM bookings
+    GROUP BY country
+)
+SELECT
+    RANK() OVER (ORDER BY realized_revenue_eur DESC) AS revenue_rank,
+    country,
+    total_bookings,
+    repeated_guests,
+    cancellation_rate_pct,
+    realized_revenue_eur,
+    ROUND(
+        100.0 * realized_revenue_eur / SUM(realized_revenue_eur) OVER (),
+        2
+    ) AS pct_of_portfolio_realized_rev
+FROM country_rev
+ORDER BY revenue_rank
+LIMIT 10;

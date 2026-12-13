@@ -9,7 +9,8 @@
 - **Total Validated Bookings:** `119,208` (`79,162` City Hotel | `40,046` Resort Hotel)
 - **Overall Cancellation Rate:** `37.08%` (`41.79%` City Hotel | `27.77%` Resort Hotel)
 - **Realized Revenue (Completed Stays):** `€25.99M` (`€14.39M` City | `€11.60M` Resort)
-- **Potential Revenue Lost to Cancellations:** `€16.72M` (`39.15%` of gross booked revenue potential)
+- **Potential Gross Revenue at Risk:** `€16.72M` (`€13.12M` uncollateralized `No Deposit`/`Refundable` + `€3.60M` `Non Refund`, representing `39.15%` of gross booked revenue potential)
+- **Scope Caveat:** Total room capacity is unavailable in the PMS extract (precluding Occupancy % / RevPAR), and deposit/channel interventions should be A/B tested to measure conversion elasticity against cancellation savings.
 - **Average Daily Rate (ADR):** `€101.93` (`€105.44` City | `€94.99` Resort)
 
 ---
