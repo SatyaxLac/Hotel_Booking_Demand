@@ -1,9 +1,9 @@
 # Hotel Booking Demand Analysis
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQL-SQLite3-003B57?style=flat-square&logo=sqlite&logoColor=white)
 ![Power BI](https://img.shields.io/badge/BI-Power%20BI-F2C811?style=flat-square&logo=powerbi&logoColor=black)
-![CI](https://img.shields.io/badge/Tests-7%20SQA%20Checks%20Passing-2EA44F?style=flat-square)
+[![CI](https://github.com/SatyaxLac/Hotel_Booking_Demand/actions/workflows/ci.yml/badge.svg)](https://github.com/SatyaxLac/Hotel_Booking_Demand/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
 ---
@@ -52,6 +52,8 @@ Hospitality revenue depends on selling perishable room-nights at optimal rates. 
 - **Raw Volume:** `119,390` rows × `32` columns covering arrivals from `2015-07-01` to `2017-08-31`.
 - **Validated Dataset:** `119,208` rows × `46` columns (`32` raw + `14` engineered features and QA flags).
 - **Schema Documentation:** Full column-level definitions, units, and business rules are maintained in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md).
+- **Privacy:** The source authors anonymized the data before publication. It contains no guest names, contact details, or hotel identifiers; `agent` and `company` are numeric IDs.
+- **License & Attribution:** The dataset was published open access with the *Data in Brief* article ([DOI: 10.1016/j.dib.2018.11.126](https://doi.org/10.1016/j.dib.2018.11.126)) and is commonly redistributed under **CC BY 4.0**, which permits redistribution with attribution. The copy here is included unmodified for reproducibility, with the citation above. The MIT [`LICENSE`](LICENSE) covers this repository's code and documentation only, not the dataset.
 
 ---
 
@@ -275,4 +277,4 @@ python -m unittest discover -s tests -v
 - **GitHub:** [SatyaxLac](https://github.com/SatyaxLac)
 - **Repository:** [Hotel_Booking_Demand](https://github.com/SatyaxLac/Hotel_Booking_Demand)
 - **Email:** satyapr532@gmail.com
-- **License:** [MIT](LICENSE)
+- **License:** [MIT](LICENSE) (code & documentation); dataset © original authors, CC BY 4.0
